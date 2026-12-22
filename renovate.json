@@ -21,6 +21,15 @@
         "gradle"
       ],
       "allowedVersions": "<9.7"
+    },
+    {
+      "description": "ML Kit genai-agent calls into AppFunctions without declaring it, so a mismatch compiles but breaks Ask BikeShare at runtime (agent alpha1 with AppFunctions 1.0.0 did). One PR for both, never automatic: run AgentToolDiscoveryTest on an API 36+ device before merging, and leave it out of batches.",
+      "matchPackageNames": [
+        "/^androidx\\.appfunctions:/",
+        "com.google.mlkit:genai-agent"
+      ],
+      "groupName": "Ask BikeShare (genai-agent + AppFunctions)",
+      "automerge": false
     }
   ]
 }
