@@ -196,7 +196,8 @@ struct StationListTabView: View {
                     }
             }
         }
-        .navigationTitle(network.id)
+        .navigationTitle(network.city)
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             viewModel.setNetwork(networkId: network.id)
         }
@@ -219,8 +220,6 @@ struct StationListView: View {
             .padding(.vertical, 8)
         }
         .background(Color(UIColor.systemGroupedBackground))
-        .navigationTitle(network.name)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -228,20 +227,8 @@ struct StationView : View {
     var station: remote.Station
 
     var body: some View {
-        let totalSlots = station.freeBikes() + station.slots()
-        let bikePercentage = totalSlots > 0 ? Float(station.freeBikes()) / Float(totalSlots) : 0.0
-        
-        // Determine availability color based on percentage of available bikes
-        let availabilityColor: Color = {
-            if bikePercentage < 0.2 {
-                return lowAvailabilityColor
-            } else if bikePercentage < 0.5 {
-                return mediumAvailabilityColor
-            } else {
-                return highAvailabilityColor
-            }
-        }()
-        
+        let availabilityColor = station.availabilityColor()
+
         VStack(alignment: .leading, spacing: 12) {
             // Station name
             Text(station.name)
@@ -258,7 +245,7 @@ struct StationView : View {
                     
                     RoundedRectangle(cornerRadius: 4)
                         .fill(availabilityColor)
-                        .frame(width: geometry.size.width * CGFloat(bikePercentage), height: 8)
+                        .frame(width: geometry.size.width * CGFloat(station.bikeAvailability()), height: 8)
                 }
             }
             .frame(height: 8)
@@ -309,7 +296,7 @@ struct StationView : View {
                         Text("Empty Slots")
                             .font(.caption)
                             .foregroundColor(.secondary)
-                        Text("\(station.slots())")
+                        Text(station.emptySlotsText())
                             .font(.body)
                             .fontWeight(.bold)
                             .foregroundColor(BikeBlue)
@@ -334,30 +321,13 @@ struct StationMapView : View {
 
     var body: some View {
         VStack {
-            Text(network.city)
-                .font(.headline)
-                .padding(.top, 8)
             Map(coordinateRegion: $region,
                 interactionModes: MapInteractionModes.all,
                 showsUserLocation: true,
                 annotationItems: stations) { (station) -> MapPin in
                     let coordinate = CLLocationCoordinate2D(latitude: station.latitude,
                                                             longitude: station.longitude)
-                    let totalSlots = station.freeBikes() + station.slots()
-                    let bikePercentage = totalSlots > 0 ? Float(station.freeBikes()) / Float(totalSlots) : 0.0
-                    
-                    // Use availability colors matching Compose
-                    let pinColor: Color = {
-                        if bikePercentage < 0.2 {
-                            return lowAvailabilityColor
-                        } else if bikePercentage < 0.5 {
-                            return mediumAvailabilityColor
-                        } else {
-                            return highAvailabilityColor
-                        }
-                    }()
-                    
-                return MapPin(coordinate: coordinate, tint: pinColor)
+                return MapPin(coordinate: coordinate, tint: station.availabilityColor())
             }
         }
         .onAppear(perform: {
@@ -394,7 +364,17 @@ extension model.Network: @retroactive Identifiable { }
 // Kotlin extension functions are exported as package-level functions taking the receiver
 extension remote.Station {
     func freeBikes() -> Int32 { remote.freeBikes(self) }
-    func slots() -> Int32 { remote.slots(self) }
+    func bikeAvailability() -> Float { stationlist.bikeAvailability(self) }
+    func emptySlotsText() -> String { stationlist.emptySlotsText(self) }
+
+    // Same thresholds as Compose's Station.availabilityColor()
+    func availabilityColor() -> Color {
+        switch bikeAvailability() {
+        case ..<0.2: return lowAvailabilityColor
+        case ..<0.5: return mediumAvailabilityColor
+        default: return highAvailabilityColor
+        }
+    }
 }
                                    
 
