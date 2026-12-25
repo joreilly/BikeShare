@@ -41,7 +41,7 @@ Requires JDK 17+ and a recent Android Studio release with AGP 9.x support (the p
 
 ### iOS (SwiftUI)
 
-<img src="/art/screenshot_ios_swiftui.png?raw=true" width="50%" alt="BikeShare on iOS: list of countries, and stations on a map" />
+<img src="/art/screenshot_ios_swiftui.png?raw=true" width="75%" alt="BikeShare on iOS: list of countries, bike stations in Galway, and the stations on a map" />
 
 ### Desktop (Compose for Desktop)
 
