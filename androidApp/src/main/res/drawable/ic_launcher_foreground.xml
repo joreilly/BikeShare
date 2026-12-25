@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kept inside the 66dp adaptive-icon safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Wheels -->
+    <path
+        android:pathData="M27.5,65.5a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M59.5,65.5a10.5,10.5 0 1,0 21,0a10.5,10.5 0 1,0 -21,0z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Frame, saddle, fork and handlebar -->
+    <path
+        android:pathData="M38,65.5L46,53L64.9,53L53,65.5Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M53,65.5L44,48M40.5,48L47,48"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M70,65.5L62.5,47L68,47"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Map pin -->
+    <path
+        android:fillColor="#FFFFC107"
+        android:fillType="evenOdd"
+        android:pathData="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64ZM50.4,33a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0z" />
+</vector>
