@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.johnoreilly.common.remote.stableId
 import dev.johnoreilly.common.screens.StationListScreen
 import dev.johnoreilly.common.ui.map.StationMap
 
@@ -67,7 +68,11 @@ fun StationsPane(state: StationListScreen.State, modifier: Modifier = Modifier) 
         if (showMap) {
             StationMap(state.stationList, Modifier.weight(1f).fillMaxWidth())
         } else {
-            StationListContent(state.stationList)
+            StationListContent(
+                stationList = state.stationList,
+                favouriteStationIds = state.favouriteStationIds,
+                onToggleFavourite = { state.eventSink(StationListScreen.Event.ToggleFavouriteStation(it.stableId())) },
+            )
         }
     }
 }

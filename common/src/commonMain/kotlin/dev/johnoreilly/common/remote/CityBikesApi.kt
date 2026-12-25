@@ -27,6 +27,10 @@ data class Station(val id: String? = "", val name: String,
 fun Station.freeBikes(): Int {
     return free_bikes?: 0
 }
+
+/** The station's id, falling back to its name for the networks that omit ids. */
+internal fun Station.stableId(): String = id?.takeIf { it.isNotEmpty() } ?: name
+
 fun Station.slots(): Int {
     return (empty_slots ?: 0) + (free_bikes ?: 0)
 }

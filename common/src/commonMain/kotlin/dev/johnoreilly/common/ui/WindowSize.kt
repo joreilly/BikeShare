@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -41,6 +42,13 @@ fun rememberWindowWidthSizeClass(windowWidthPx: Int): WindowWidthSizeClass {
     val windowWidth = with(density) { windowWidthPx.toDp() }
     return rememberWindowWidthSizeClass(windowWidth)
 }
+
+/**
+ * Whether the window is wide enough for [AdaptiveLayout] to show its expanded content
+ */
+@Composable
+fun isTwoPaneWindow(): Boolean =
+    rememberWindowWidthSizeClass(LocalWindowInfo.current.containerSize.width) != WindowWidthSizeClass.Compact
 
 /**
  * A composable that adapts its content based on the available width

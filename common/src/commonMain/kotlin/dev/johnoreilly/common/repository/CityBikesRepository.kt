@@ -1,6 +1,9 @@
 package dev.johnoreilly.common.repository
 
 import dev.johnoreilly.common.database.AppDatabase
+import dev.johnoreilly.common.model.FavouriteNetwork
+import dev.johnoreilly.common.model.FavouriteStation
+import dev.johnoreilly.common.model.LastNetwork
 import dev.johnoreilly.common.model.Network
 import dev.johnoreilly.common.remote.CityBikesApi
 import dev.johnoreilly.common.remote.Station
@@ -8,6 +11,7 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import me.tatarka.inject.annotations.Inject
 import software.amazon.lastmile.kotlin.inject.anvil.AppScope
@@ -96,6 +100,34 @@ class CityBikesRepository(val cityBikesApi: CityBikesApi,val database: AppDataba
             emit(result)
             delay(POLL_INTERVAL)
         }
+    }
+
+    internal val favouriteNetworks: Flow<List<Network>> = database.bikeShareDao().getFavouriteNetworksAsFlow()
+
+    internal fun favouriteStationIds(networkId: String): Flow<Set<String>> =
+        database.bikeShareDao().getFavouriteStationIdsAsFlow(networkId).map { it.toSet() }
+
+    internal fun setFavouriteNetwork(networkId: String, isFavourite: Boolean) {
+        val favourite = FavouriteNetwork(networkId)
+        mainScope.launch {
+            if (isFavourite) database.bikeShareDao().addFavouriteNetwork(favourite)
+            else database.bikeShareDao().removeFavouriteNetwork(favourite)
+        }
+    }
+
+    internal fun setFavouriteStation(networkId: String, stationId: String, isFavourite: Boolean) {
+        val favourite = FavouriteStation(networkId, stationId)
+        mainScope.launch {
+            if (isFavourite) database.bikeShareDao().addFavouriteStation(favourite)
+            else database.bikeShareDao().removeFavouriteStation(favourite)
+        }
+    }
+
+    // The network to reopen when the app starts, if one has been opened before
+    internal suspend fun getLastNetwork(): Network? = database.bikeShareDao().getLastNetwork()
+
+    internal suspend fun setLastNetwork(networkId: String) {
+        database.bikeShareDao().setLastNetwork(LastNetwork(networkId))
     }
 
     // The stored network list, fetching it first if it hasn't been stored yet (e.g. when read

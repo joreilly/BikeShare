@@ -39,6 +39,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,7 +53,9 @@ import bikeshare.common.generated.resources.ic_bike
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.johnoreilly.common.remote.Station
 import dev.johnoreilly.common.remote.freeBikes
+import dev.johnoreilly.common.remote.stableId
 import dev.johnoreilly.common.screens.StationListScreen
+import dev.johnoreilly.common.ui.FavouriteButton
 import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
 import dev.johnoreilly.common.ui.theme.LocalAvailabilityColors
 import dev.johnoreilly.common.ui.theme.LocalBikeShareColors
@@ -113,6 +116,14 @@ fun StationListUI(state: StationListScreen.State, modifier: Modifier = Modifier)
                         }
                     }
                 },
+                actions = {
+                    FavouriteButton(
+                        name = state.network?.city ?: state.networkId,
+                        isFavourite = state.isFavouriteNetwork,
+                        onToggle = { state.eventSink(StationListScreen.Event.ToggleFavouriteNetwork) },
+                        tint = LocalBikeShareColors.current.onAppBar,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = { state.eventSink(StationListScreen.Event.BackClicked) }) {
                         Icon(
@@ -141,13 +152,25 @@ fun StationListUI(state: StationListScreen.State, modifier: Modifier = Modifier)
 
 
 @Composable
-fun StationListContent(stationList: List<Station>) {
+fun StationListContent(
+    stationList: List<Station>,
+    favouriteStationIds: Set<String> = emptySet(),
+    onToggleFavourite: (Station) -> Unit = {},
+) {
+    val sortedStations = remember(stationList, favouriteStationIds) {
+        // Favourites first (false sorts before true)
+        stationList.sortedWith(compareBy({ it.stableId() !in favouriteStationIds }, { it.name }))
+    }
     LazyColumn(
         contentPadding = PaddingValues(bottom = LocalBottomOverlayHeight.current),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        items(stationList.sortedBy { it.name }) { station ->
-            StationView(station)
+        items(sortedStations) { station ->
+            StationView(
+                station = station,
+                isFavourite = station.stableId() in favouriteStationIds,
+                onToggleFavourite = { onToggleFavourite(station) },
+            )
         }
     }
 }
@@ -163,7 +186,7 @@ fun StationViewPreview() {
 
 
 @Composable
-fun StationView(station: Station) {
+fun StationView(station: Station, isFavourite: Boolean = false, onToggleFavourite: () -> Unit = {}) {
     val bikePercentage = station.bikeAvailability()
     val availabilityColor = station.availabilityColor()
 
@@ -176,18 +199,28 @@ fun StationView(station: Station) {
         )
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            // Less at the top, where the star button brings its own padding
+            modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 16.dp, bottom = 16.dp)
         ) {
             // Station name
-            Text(
-                text = station.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = station.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                FavouriteButton(
+                    name = station.name,
+                    isFavourite = isFavourite,
+                    onToggle = onToggleFavourite,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             // Availability progress indicator
             LinearProgressIndicator(

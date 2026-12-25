@@ -95,6 +95,10 @@ kotlin {
             implementation(libs.sqlite.bundled)
         }
 
+        jvmTest.dependencies {
+            implementation(kotlin("test"))
+        }
+
         wasmJsMain.dependencies {
             implementation(libs.ktor.client.js)
             implementation(libs.sqlite.web)

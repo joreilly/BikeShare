@@ -29,6 +29,13 @@ jobs:
         run: ./gradlew assembleDebug
       - name: Build iOS shared code
         run: ./gradlew :common:compileKotlinIosArm64
+      - name: Run shared tests
+        run: ./gradlew :common:jvmTest
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: shared-test-report
+          path: common/build/reports/tests
 
   # Launch the app on an emulator and run the Maestro flow shared with the iOS app
   maestro:

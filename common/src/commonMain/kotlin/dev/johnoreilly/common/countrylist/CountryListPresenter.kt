@@ -3,6 +3,7 @@ package dev.johnoreilly.common.countrylist
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
@@ -10,6 +11,7 @@ import dev.johnoreilly.common.getCountryName
 import dev.johnoreilly.common.repository.CityBikesRepository
 import dev.johnoreilly.common.screens.CountryListScreen
 import dev.johnoreilly.common.screens.NetworkListScreen
+import dev.johnoreilly.common.screens.stationScreensFor
 import dev.johnoreilly.common.viewmodel.Country
 import me.tatarka.inject.annotations.Assisted
 import me.tatarka.inject.annotations.Inject
@@ -25,12 +27,16 @@ class CountryListPresenter(
     override fun present(): CountryListScreen.State {
         val groupedNetworkList by cityBikesRepository.groupedNetworkList.collectAsState()
         val loadError by cityBikesRepository.networkListLoadError.collectAsState()
+        val favouriteNetworks by remember { cityBikesRepository.favouriteNetworks }.collectAsState(emptyList())
         val countryCodeList = groupedNetworkList.keys.toList()
         val countryList = countryCodeList.map { countryCode -> Country(countryCode, getCountryName(countryCode)) }
             .sortedBy { it.displayName }
-        return CountryListScreen.State(countryList, loadError) { event ->
+        return CountryListScreen.State(countryList, favouriteNetworks, loadError) { event ->
             when (event) {
                 is CountryListScreen.Event.CountryClicked -> navigator.goTo(NetworkListScreen(event.countryCode))
+                is CountryListScreen.Event.FavouriteClicked ->
+                    // Only the stations themselves, so that Back returns here
+                    navigator.goTo(stationScreensFor(event.network, event.twoPane).last())
                 CountryListScreen.Event.Retry -> cityBikesRepository.refreshNetworkList()
             }
         }

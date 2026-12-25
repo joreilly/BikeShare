@@ -49,8 +49,10 @@ import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.johnoreilly.common.model.Network
 import dev.johnoreilly.common.screens.NetworkListScreen
+import dev.johnoreilly.common.screens.StationListScreen
 import dev.johnoreilly.common.stationlist.StationsPane
 import dev.johnoreilly.common.ui.AdaptiveLayout
+import dev.johnoreilly.common.ui.FavouriteButton
 import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
 import dev.johnoreilly.common.ui.theme.LocalBikeShareColors
 import software.amazon.lastmile.kotlin.inject.anvil.AppScope
@@ -122,13 +124,25 @@ fun NetworkListUi(state: NetworkListScreen.State, modifier: Modifier = Modifier)
                             Column(
                                 modifier = Modifier.fillMaxSize().padding(16.dp)
                             ) {
-                                Text(
-                                    text = stationListState.network?.city ?: stationListState.networkId,
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                
+                                val title = stationListState.network?.city ?: stationListState.networkId
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    FavouriteButton(
+                                        name = title,
+                                        isFavourite = stationListState.isFavouriteNetwork,
+                                        onToggle = {
+                                            stationListState.eventSink(StationListScreen.Event.ToggleFavouriteNetwork)
+                                        },
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+
                                 Spacer(modifier = Modifier.height(8.dp))
                                 
                                 StationsPane(
