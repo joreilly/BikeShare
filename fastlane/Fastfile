@@ -106,11 +106,11 @@ platform :android do
             skip_upload_apk: true,
             skip_upload_metadata: true,
             skip_upload_changelogs: true,
-            # The store listing icon isn't tied to a track, so it's only uploaded here, alongside the
-            # production release (fastlane/metadata/android/<language>/images/icon.png)
+            # The store listing's icon and screenshots aren't tied to a track, so they're only uploaded
+            # here, alongside the production release (fastlane/metadata/android/<language>/images)
             skip_upload_images: false,
-            sync_image_upload: true, # skip if Play already has the same image
-            skip_upload_screenshots: true
+            skip_upload_screenshots: false,
+            sync_image_upload: true # skip any that Play already has
         )
     end
 
