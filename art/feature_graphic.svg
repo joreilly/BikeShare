@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<!-- Play Store feature graphic: rendered to fastlane/metadata/android/en-GB/images/featureGraphic.png -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00963B"/><stop offset="1" stop-color="#005A22"/></linearGradient>
+<linearGradient id="fade" x1="0" x2="1"><stop offset=".44" stop-color="#000"/><stop offset=".68" stop-color="#fff"/></linearGradient>
+<mask id="m"><rect width="1024" height="500" fill="url(#fade)"/></mask>
+</defs>
+<rect width="1024" height="500" fill="url(#bg)"/>
+<g mask="url(#m)">
+<path d="M560,520C640,420 700,400 770,330S880,150 1060,190" fill="none" stroke="#A1CED6" stroke-opacity=".28" stroke-width="46"/>
+<g fill="none" stroke="#fff" stroke-opacity=".13"><path d="M430,120L1060,10" stroke-width="7"/><path d="M470,235L1060,132" stroke-width="12"/><path d="M440,352L1060,243" stroke-width="7"/><path d="M480,455L1060,354" stroke-width="12"/><path d="M560,540L1060,452" stroke-width="7"/><path d="M520,-20L612,520" stroke-width="7"/><path d="M632,-20L728,520" stroke-width="12"/><path d="M742,-20L838,520" stroke-width="7"/><path d="M852,-20L950,520" stroke-width="12"/><path d="M960,-20L1056,520" stroke-width="7"/><path d="M640,520L1060,60" stroke-width="9"/></g>
+</g>
+<g transform="translate(668 210) scale(3.0) translate(-54 -49)" opacity="1"><path d="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64Z" fill="#fff"/><circle cx="54" cy="33" r="4" fill="#10A535"/></g><g transform="translate(905 150) scale(2.6) translate(-54 -49)" opacity="1"><path d="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64Z" fill="#fff"/><circle cx="54" cy="33" r="4" fill="#10A535"/></g><g transform="translate(940 405) scale(3.0) translate(-54 -49)" opacity="1"><path d="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64Z" fill="#fff"/><circle cx="54" cy="33" r="4" fill="#9B1B12"/></g><g transform="translate(690 425) scale(2.6) translate(-54 -49)" opacity="1"><path d="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64Z" fill="#fff"/><circle cx="54" cy="33" r="4" fill="#FFA000"/></g>
+<g transform="translate(800 318) scale(5.6) translate(-54 -49)" opacity="1"><path d="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64Z" fill="#FFC107"/><circle cx="54" cy="33" r="4" fill="#00702B"/></g>
+<g transform="translate(66 66) scale(3.3) translate(-25.9 -23.5)"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="3.2"><circle cx="38" cy="65.5" r="10.5"/><circle cx="70" cy="65.5" r="10.5"/></g>
+<g stroke-width="2.6"><path d="M38,65.5L46,53L64.9,53L53,65.5Z"/><path d="M53,65.5L44,48M40.5,48L47,48"/><path d="M70,65.5L62.5,47L68,47"/></g></g><path d="M54,49L46.35,38.64A9.5,9.5 0 1,1 61.65,38.64ZM50.4,33a3.6,3.6 0 1,0 7.2,0a3.6,3.6 0 1,0 -7.2,0z" fill-rule="evenodd" fill="#FFC107"/></g>
+<g fill="#fff" font-family="Roboto, 'Avenir Next', 'Helvetica Neue', sans-serif"><text x="64" y="350" font-size="88" font-weight="700" letter-spacing="-1">BikeShare</text>
+<text x="68" y="402" font-size="29" font-weight="500" fill-opacity=".92">Find bikes and free docks worldwide</text></g>
+</svg>
