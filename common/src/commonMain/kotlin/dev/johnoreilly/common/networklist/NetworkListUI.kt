@@ -202,7 +202,12 @@ fun NetworkList(
 }
 
 @Composable
-fun NetworkView(network: Network, isSelected: Boolean = false, networkSelected: (network: String) -> Unit) {
+fun NetworkView(
+    network: Network,
+    isSelected: Boolean = false,
+    countryName: String? = null,
+    networkSelected: (network: String) -> Unit,
+) {
     val backgroundColor by animateColorAsState(
         targetValue = if (isSelected)
             MaterialTheme.colorScheme.primaryContainer 
@@ -247,7 +252,7 @@ fun NetworkView(network: Network, isSelected: Boolean = false, networkSelected: 
                 )
                 
                 Text(
-                    text = network.name,
+                    text = listOfNotNull(network.name, countryName).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     maxLines = 1,

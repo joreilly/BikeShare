@@ -5,6 +5,7 @@ import com.slack.circuit.runtime.CircuitUiState
 import com.slack.circuit.runtime.screen.ParcelableScreen
 import dev.johnoreilly.common.model.Network
 import dev.johnoreilly.common.remote.Station
+import dev.johnoreilly.common.search.SearchResults
 import dev.johnoreilly.common.viewmodel.Country
 
 
@@ -18,14 +19,18 @@ data object CountryListScreen : ParcelableScreen {
     data class State(
         val countryList: List<Country>,
         val favouriteNetworks: List<Network> = emptyList(),
+        val searchQuery: String = "",
+        /** Shown instead of the countries and favourites; null when nothing's being searched for */
+        val searchResults: SearchResults? = null,
         val loadError: String? = null,
         val eventSink: (Event) -> Unit
     ) : CircuitUiState
 
     sealed class Event : CircuitUiEvent {
         data class CountryClicked(val countryCode: String) : Event()
+        data class SearchChanged(val query: String) : Event()
         /** [twoPane] is whether the window is wide enough to show networks and stations side by side */
-        data class FavouriteClicked(val network: Network, val twoPane: Boolean) : Event()
+        data class NetworkClicked(val network: Network, val twoPane: Boolean) : Event()
         data object Retry : Event()
     }
 }
