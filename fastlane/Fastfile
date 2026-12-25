@@ -45,6 +45,7 @@ platform :android do
             aab: "androidApp/build/outputs/bundle/release/androidApp-release.aab",
             skip_upload_apk: true,
             skip_upload_metadata: true,
+            skip_upload_changelogs: true,
             skip_upload_images: true,
             skip_upload_screenshots: true
         )
@@ -67,6 +68,7 @@ platform :android do
             aab: "androidApp/build/outputs/bundle/release/androidApp-release.aab",
             skip_upload_apk: true,
             skip_upload_metadata: true,
+            skip_upload_changelogs: true,
             skip_upload_images: true,
             skip_upload_screenshots: true
         )
@@ -103,7 +105,11 @@ platform :android do
             track_promote_to: "production",
             skip_upload_apk: true,
             skip_upload_metadata: true,
-            skip_upload_images: true,
+            skip_upload_changelogs: true,
+            # The store listing icon isn't tied to a track, so it's only uploaded here, alongside the
+            # production release (fastlane/metadata/android/<language>/images/icon.png)
+            skip_upload_images: false,
+            sync_image_upload: true, # skip if Play already has the same image
             skip_upload_screenshots: true
         )
     end
