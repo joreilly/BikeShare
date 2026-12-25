@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,6 +53,7 @@ import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.johnoreilly.common.remote.Station
 import dev.johnoreilly.common.remote.freeBikes
 import dev.johnoreilly.common.screens.StationListScreen
+import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
 import dev.johnoreilly.common.ui.theme.LocalAvailabilityColors
 import dev.johnoreilly.common.ui.theme.LocalBikeShareColors
 import org.jetbrains.compose.resources.painterResource
@@ -59,6 +61,9 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import software.amazon.lastmile.kotlin.inject.anvil.AppScope
 
 
+
+/** Some networks don't report empty slots, which isn't the same as having none. */
+fun Station.emptySlotsText(): String = empty_slots?.toString() ?: "–"
 
 /** Fraction of this station's docks that currently hold a bike. */
 fun Station.bikeAvailability(): Float {
@@ -90,7 +95,24 @@ fun StationListUI(state: StationListScreen.State, modifier: Modifier = Modifier)
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(state.networkId, style = MaterialTheme.typography.titleLarge) },
+                title = {
+                    Column {
+                        Text(
+                            state.network?.city ?: state.networkId,
+                            style = MaterialTheme.typography.titleLarge,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        state.network?.let {
+                            Text(
+                                it.name,
+                                style = MaterialTheme.typography.bodySmall,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = { state.eventSink(StationListScreen.Event.BackClicked) }) {
                         Icon(
@@ -108,7 +130,7 @@ fun StationListUI(state: StationListScreen.State, modifier: Modifier = Modifier)
         }
     ) { paddingValues ->
         StationsPane(
-            stations = state.stationList,
+            state = state,
             modifier = Modifier
                 .padding(paddingValues)
                 .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -121,6 +143,7 @@ fun StationListUI(state: StationListScreen.State, modifier: Modifier = Modifier)
 @Composable
 fun StationListContent(stationList: List<Station>) {
     LazyColumn(
+        contentPadding = PaddingValues(bottom = LocalBottomOverlayHeight.current),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(stationList.sortedBy { it.name }) { station ->
@@ -248,7 +271,7 @@ fun StationView(station: Station) {
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                         )
                         Text(
-                            station.empty_slots.toString(),
+                            station.emptySlotsText(),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.secondary

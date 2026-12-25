@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import dev.johnoreilly.common.remote.Station
 import dev.johnoreilly.common.remote.freeBikes
 import dev.johnoreilly.common.stationlist.availabilityColor
+import dev.johnoreilly.common.stationlist.emptySlotsText
+import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
 import ovh.plrapps.mapcompose.api.BoundingBox
 import ovh.plrapps.mapcompose.api.addClusterer
 import ovh.plrapps.mapcompose.api.addLayer
@@ -137,13 +139,14 @@ fun StationMap(stations: List<Station>, modifier: Modifier = Modifier) {
     Box(modifier) {
         MapUI(modifier = Modifier.fillMaxSize(), state = mapState)
 
-        // OpenStreetMap's licence requires the basemap to be credited wherever it is shown.
+        // OpenStreetMap's licence requires the basemap to be credited wherever it is shown. At the top,
+        // as the station card and Android's "Ask" button would cover it at the bottom.
         Text(
             text = "© OpenStreetMap contributors",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
-                .align(Alignment.BottomEnd)
+                .align(Alignment.TopEnd)
                 .padding(4.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.75f))
@@ -155,7 +158,11 @@ fun StationMap(stations: List<Station>, modifier: Modifier = Modifier) {
             SelectedStationCard(
                 station = station,
                 onDismiss = { selectedMarkerId = null },
-                modifier = Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.8f),
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(bottom = LocalBottomOverlayHeight.current)
+                    .padding(12.dp)
+                    .fillMaxWidth(0.8f),
             )
         }
     }
@@ -235,7 +242,7 @@ private fun SelectedStationCard(station: Station, onDismiss: () -> Unit, modifie
                         tint = MaterialTheme.colorScheme.secondary,
                     )
                     Text(
-                        text = (station.empty_slots ?: 0).toString(),
+                        text = station.emptySlotsText(),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.secondary,

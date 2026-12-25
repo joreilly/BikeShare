@@ -8,6 +8,7 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.mapNotNull
 import me.tatarka.inject.annotations.Inject
 import software.amazon.lastmile.kotlin.inject.anvil.AppScope
 import software.amazon.lastmile.kotlin.inject.anvil.SingleIn
@@ -76,15 +77,23 @@ class CityBikesRepository(val cityBikesApi: CityBikesApi,val database: AppDataba
     }
 
 
-    fun pollNetworkUpdates(network: String): Flow<List<Station>> = flow {
+    fun pollNetworkUpdates(network: String): Flow<List<Station>> =
+        pollStations(network).mapNotNull { it.getOrNull() }
+
+    // Like pollNetworkUpdates, but also reports failed requests, so the UI can tell a network that
+    // is still loading from one that couldn't be loaded. Polling carries on after a failure.
+    internal fun pollStations(network: String): Flow<Result<List<Station>>> = flow {
         while (true) {
-            try {
-                println("pollNetworkUpdates, network = $network")
-                val stations = fetchBikeShareInfo(network)
-                emit(stations)
+            println("pollStations, network = $network")
+            val result = try {
+                Result.success(fetchBikeShareInfo(network))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                println("Exception during pollNetworkUpdates: $e")
+                println("Exception during pollStations: $e")
+                Result.failure(e)
             }
+            emit(result)
             delay(POLL_INTERVAL)
         }
     }

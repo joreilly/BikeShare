@@ -28,8 +28,8 @@ import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mikepenz.markdown.m3.Markdown
 import com.mikepenz.markdown.model.rememberMarkdownState
+import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
+
+/** The button's 56dp height plus its 16dp margin above and below. */
+private val ASK_BUTTON_CLEARANCE = 88.dp
 
 /**
  * Lays an "Ask" button over [content] that opens a chat with the on-device agent. Shows nothing
@@ -65,13 +70,17 @@ fun AskBikeShareOverlay(viewModel: BikeShareAgentViewModel, content: @Composable
     val availability by viewModel.availability.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
 
+    // Only once the model is known to be usable, so the button doesn't flash up and vanish
+    // on the many devices where it isn't.
+    val showButton = availability == BikeShareAgentViewModel.Availability.Ready ||
+        availability is BikeShareAgentViewModel.Availability.Downloading
+
     Box(Modifier.fillMaxSize()) {
-        content()
-        // Only once the model is known to be usable, so the button doesn't flash up and vanish
-        // on the many devices where it isn't.
-        if (availability == BikeShareAgentViewModel.Availability.Ready ||
-            availability is BikeShareAgentViewModel.Availability.Downloading
-        ) {
+        CompositionLocalProvider(
+            LocalBottomOverlayHeight provides if (showButton) ASK_BUTTON_CLEARANCE else 0.dp,
+            content = content,
+        )
+        if (showButton) {
             ExtendedFloatingActionButton(
                 onClick = { open = true },
                 icon = { Icon(Icons.Filled.AutoAwesome, contentDescription = null) },

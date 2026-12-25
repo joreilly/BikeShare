@@ -49,12 +49,17 @@ data class NetworkListScreen(val countryCode: String) : ParcelableScreen {
 data class StationListScreen(val networkId: String) : ParcelableScreen {
     data class State(
         val networkId: String,
+        /** Null until the network list has loaded */
+        val network: Network?,
         val stationList: List<Station>,
         val isLoadingStations: Boolean,
+        /** Set only when there are no stations to show because they couldn't be loaded */
+        val loadError: String? = null,
         val eventSink: (Event) -> Unit
     ) : CircuitUiState
 
     sealed class Event : CircuitUiEvent {
         data object BackClicked : Event()
+        data object Retry : Event()
     }
 }
