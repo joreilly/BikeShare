@@ -1,12 +1,20 @@
 package dev.johnoreilly.common.stationlist
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import com.slack.circuit.runtime.presenter.Presenter
+import dev.johnoreilly.common.remote.Station
 import dev.johnoreilly.common.repository.CityBikesRepository
 import dev.johnoreilly.common.screens.StationListScreen
 import me.tatarka.inject.annotations.Assisted
@@ -22,18 +30,44 @@ class StationListPresenter(
 ) : Presenter<StationListScreen.State> {
     @Composable
     override fun present(): StationListScreen.State {
-        val networkFlow = remember(screen) { cityBikesRepository.pollNetworkUpdates(screen.networkId) }
-        val stationList by networkFlow.collectAsStateWithLifecycle(emptyList())
-        return StationListScreen.State(
-            screen.networkId,
-            stationList,
-            stationList.isEmpty()
-        ) {
-            event ->
-                when (event) {
-                    StationListScreen.Event.BackClicked -> navigator.pop()
+        val groupedNetworkList by cityBikesRepository.groupedNetworkList.collectAsState()
+        val network = remember(screen, groupedNetworkList) {
+            groupedNetworkList.values.firstNotNullOfOrNull { networks ->
+                networks.firstOrNull { it.id == screen.networkId }
+            }
+        }
+
+        // Keyed on the screen: in the two-pane layout this presenter is reused when another network
+        // is selected, and mustn't carry on showing the previous one's stations.
+        // Null until the first successful load; later failures keep the last known stations.
+        var stations by remember(screen) { mutableStateOf<List<Station>?>(null) }
+        var loadFailed by remember(screen) { mutableStateOf(false) }
+        var retryCount by remember(screen) { mutableIntStateOf(0) }
+
+        val lifecycleOwner = LocalLifecycleOwner.current
+        LaunchedEffect(screen, retryCount, lifecycleOwner) {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                cityBikesRepository.pollStations(screen.networkId).collect { result ->
+                    result.onSuccess { stations = it }
+                    loadFailed = result.isFailure
                 }
+            }
+        }
+
+        return StationListScreen.State(
+            networkId = screen.networkId,
+            network = network,
+            stationList = stations.orEmpty(),
+            isLoadingStations = stations == null && !loadFailed,
+            loadError = if (stations == null && loadFailed) "Could not load stations" else null,
+        ) { event ->
+            when (event) {
+                StationListScreen.Event.BackClicked -> navigator.pop()
+                StationListScreen.Event.Retry -> {
+                    loadFailed = false
+                    retryCount++
+                }
+            }
         }
     }
 }
-

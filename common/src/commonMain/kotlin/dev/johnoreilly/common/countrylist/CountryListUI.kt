@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,8 +30,9 @@ import bikeshare.common.generated.resources.Res
 import bikeshare.common.generated.resources.allDrawableResources
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.johnoreilly.common.screens.CountryListScreen
-import dev.johnoreilly.common.viewmodel.Country
+import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
 import dev.johnoreilly.common.ui.theme.LocalBikeShareColors
+import dev.johnoreilly.common.viewmodel.Country
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import software.amazon.lastmile.kotlin.inject.anvil.AppScope
@@ -73,6 +75,7 @@ fun CountryListUi(state: CountryListScreen.State, modifier: Modifier = Modifier)
                 modifier = Modifier
                     .padding(innerPadding)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(bottom = LocalBottomOverlayHeight.current),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(state.countryList) { country ->

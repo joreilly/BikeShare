@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocationCity
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,12 +38,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +51,7 @@ import dev.johnoreilly.common.model.Network
 import dev.johnoreilly.common.screens.NetworkListScreen
 import dev.johnoreilly.common.stationlist.StationsPane
 import dev.johnoreilly.common.ui.AdaptiveLayout
+import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
 import dev.johnoreilly.common.ui.theme.LocalBikeShareColors
 import software.amazon.lastmile.kotlin.inject.anvil.AppScope
 
@@ -103,6 +103,7 @@ fun NetworkListUi(state: NetworkListScreen.State, modifier: Modifier = Modifier)
                         NetworkList(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             networkList = state.networkList,
+                            selectedNetworkId = state.selectedNetworkId,
                             onNetworkSelected = { networkId ->
                                 state.eventSink(NetworkListScreen.Event.SelectNetwork(networkId))
                             }
@@ -122,7 +123,7 @@ fun NetworkListUi(state: NetworkListScreen.State, modifier: Modifier = Modifier)
                                 modifier = Modifier.fillMaxSize().padding(16.dp)
                             ) {
                                 Text(
-                                    text = stationListState.networkId,
+                                    text = stationListState.network?.city ?: stationListState.networkId,
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary
@@ -130,19 +131,10 @@ fun NetworkListUi(state: NetworkListScreen.State, modifier: Modifier = Modifier)
                                 
                                 Spacer(modifier = Modifier.height(8.dp))
                                 
-                                if (stationListState.isLoadingStations) {
-                                    Box(
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                                    }
-                                } else {
-                                    StationsPane(
-                                        stations = stationListState.stationList,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                }
+                                StationsPane(
+                                    state = stationListState,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                             }
                         } ?: run {
                             // Placeholder when no network is selected
@@ -179,14 +171,16 @@ fun NetworkListUi(state: NetworkListScreen.State, modifier: Modifier = Modifier)
 fun NetworkList(
     networkList: List<Network>,
     onNetworkSelected: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    selectedNetworkId: String? = null
 ) {
     LazyColumn(
         modifier = modifier,
+        contentPadding = PaddingValues(bottom = LocalBottomOverlayHeight.current),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(networkList) { network ->
-            NetworkView(network) {
+            NetworkView(network, isSelected = network.id == selectedNetworkId) {
                 onNetworkSelected(network.id)
             }
         }
@@ -194,11 +188,9 @@ fun NetworkList(
 }
 
 @Composable
-fun NetworkView(network: Network, networkSelected: (network: String) -> Unit) {
-    var isPressed by remember { mutableStateOf(false) }
-    
+fun NetworkView(network: Network, isSelected: Boolean = false, networkSelected: (network: String) -> Unit) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (isPressed) 
+        targetValue = if (isSelected)
             MaterialTheme.colorScheme.primaryContainer 
         else
             LocalBikeShareColors.current.card,
@@ -209,12 +201,8 @@ fun NetworkView(network: Network, networkSelected: (network: String) -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                onClick = { 
-                    networkSelected(network.id)
-                    isPressed = !isPressed
-                }
-            ),
+            .semantics { if (isSelected) selected = true }
+            .clickable(onClick = { networkSelected(network.id) }),
         shape = RoundedCornerShape(8.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = backgroundColor)
