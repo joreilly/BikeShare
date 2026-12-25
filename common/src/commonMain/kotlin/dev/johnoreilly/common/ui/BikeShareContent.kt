@@ -8,6 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.slack.circuit.backstack.rememberSaveableBackStack
 import com.slack.circuit.foundation.Circuit
 import com.slack.circuit.foundation.CircuitCompositionLocals
@@ -21,6 +24,7 @@ import dev.johnoreilly.common.ui.map.LocalHttpClient
 import dev.johnoreilly.common.ui.theme.BikeShareTheme
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import me.tatarka.inject.annotations.Inject
 
 typealias BikeShareApp = @Composable () -> Unit
@@ -55,7 +59,8 @@ fun BikeShareApp(circuit: Circuit, httpClient: HttpClient, cityBikesRepository: 
  */
 @Composable
 private fun rememberStartScreens(cityBikesRepository: CityBikesRepository): List<Screen>? {
-    val twoPane = isTwoPaneWindow()
+    val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
     // Once started, the saved back stack is restored instead (after a rotation, say), so there's
     // no need to look the network up again
     var started by rememberSaveable { mutableStateOf(false) }
@@ -72,6 +77,9 @@ private fun rememberStartScreens(cityBikesRepository: CityBikesRepository): List
                 println("Couldn't read the last network: $e")
                 null
             }
+            // On desktop the window has no size yet when this is first composed
+            val windowWidth = snapshotFlow { windowInfo.containerSize.width }.first { it > 0 }
+            val twoPane = with(density) { windowWidth.toDp() }.isTwoPaneWidth()
             screens = listOf(CountryListScreen) + lastNetwork?.let { stationScreensFor(it, twoPane) }.orEmpty()
         }
         started = true

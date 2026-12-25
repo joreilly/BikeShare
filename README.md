@@ -30,9 +30,24 @@ Requires JDK 17+ and a recent Android Studio release with AGP 9.x support (the p
 * Web: `./gradlew :compose-web:wasmJsBrowserDevelopmentRun`
 * iOS: open `ios/BikeShare/BikeShare.xcodeproj` in Xcode and run
 
-![BikeShare iOS (SwiftUI)](/art/screenshot_ios_swiftui.png?raw=true )
+### Android (Jetpack Compose)
+
+<p>
+<img src="/fastlane/metadata/android/en-GB/images/phoneScreenshots/1_stations.png?raw=true" width="24%" alt="Bike stations in Galway, with favourites first" />
+<img src="/fastlane/metadata/android/en-GB/images/phoneScreenshots/2_map.png?raw=true" width="24%" alt="Stations on a map" />
+<img src="/fastlane/metadata/android/en-GB/images/phoneScreenshots/3_favourites.png?raw=true" width="24%" alt="Favourite networks above the list of countries" />
+<img src="/fastlane/metadata/android/en-GB/images/phoneScreenshots/4_dark.png?raw=true" width="24%" alt="Stations in dark mode" />
+</p>
+
+### iOS (SwiftUI)
+
+<img src="/art/screenshot_ios_swiftui.png?raw=true" width="50%" alt="BikeShare on iOS: list of countries, and stations on a map" />
+
+### Desktop (Compose for Desktop)
 
 ![BikeShare running on desktop (Compose for Desktop)](/art/screenshot_desktop.png?raw=true )
+
+### Web (Wasm based Compose for Web)
 
 ![BikeShare running in the browser (Wasm based Compose for Web)](/art/screenshot_web.png?raw=true )
 

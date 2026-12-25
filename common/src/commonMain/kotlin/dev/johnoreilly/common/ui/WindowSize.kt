@@ -23,14 +23,13 @@ enum class WindowWidthSizeClass {
  */
 @Composable
 fun rememberWindowWidthSizeClass(windowWidth: Dp): WindowWidthSizeClass {
-    val windowWidthSizeClass = remember(windowWidth) {
-        when {
-            windowWidth < 600.dp -> WindowWidthSizeClass.Compact
-            windowWidth < 840.dp -> WindowWidthSizeClass.Medium
-            else -> WindowWidthSizeClass.Expanded
-        }
-    }
-    return windowWidthSizeClass
+    return remember(windowWidth) { widthSizeClass(windowWidth) }
+}
+
+private fun widthSizeClass(windowWidth: Dp): WindowWidthSizeClass = when {
+    windowWidth < 600.dp -> WindowWidthSizeClass.Compact
+    windowWidth < 840.dp -> WindowWidthSizeClass.Medium
+    else -> WindowWidthSizeClass.Expanded
 }
 
 /**
@@ -47,8 +46,12 @@ fun rememberWindowWidthSizeClass(windowWidthPx: Int): WindowWidthSizeClass {
  * Whether the window is wide enough for [AdaptiveLayout] to show its expanded content
  */
 @Composable
-fun isTwoPaneWindow(): Boolean =
-    rememberWindowWidthSizeClass(LocalWindowInfo.current.containerSize.width) != WindowWidthSizeClass.Compact
+fun isTwoPaneWindow(): Boolean {
+    val windowWidthPx = LocalWindowInfo.current.containerSize.width
+    return with(LocalDensity.current) { windowWidthPx.toDp() }.isTwoPaneWidth()
+}
+
+internal fun Dp.isTwoPaneWidth(): Boolean = widthSizeClass(this) != WindowWidthSizeClass.Compact
 
 /**
  * A composable that adapts its content based on the available width
