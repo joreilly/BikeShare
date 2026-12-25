@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.common.remote.Station
 import dev.johnoreilly.common.remote.freeBikes
+import dev.johnoreilly.common.remote.stableId
 import dev.johnoreilly.common.stationlist.availabilityColor
 import dev.johnoreilly.common.stationlist.emptySlotsText
 import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
@@ -96,9 +97,9 @@ fun StationMap(stations: List<Station>, modifier: Modifier = Modifier) {
         mapState.disableFadeIn()
     }
 
-    // Keyed on the station identities rather than the list, so a refresh that only changes bike
+    // Keyed on the station identities rather than the list (the feed hands back new instances), so a refresh that only changes bike
     // counts doesn't tear down and rebuild every marker.
-    val stationIds = remember(stations) { stations.map { it.markerId() } }
+    val stationIds = remember(stations) { stations.map { it.stableId() } }
     LaunchedEffect(mapState, stationIds) {
         mapState.removeAllMarkers()
         if (stationIds.isEmpty()) return@LaunchedEffect
@@ -108,7 +109,7 @@ fun StationMap(stations: List<Station>, modifier: Modifier = Modifier) {
         }
 
         stations.forEach { station ->
-            val markerId = station.markerId()
+            val markerId = station.stableId()
             mapState.addMarker(
                 id = markerId,
                 x = lonToUnitX(station.longitude),
@@ -116,7 +117,7 @@ fun StationMap(stations: List<Station>, modifier: Modifier = Modifier) {
                 relativeOffset = Offset(-0.5f, -0.5f),
                 renderingStrategy = RenderingStrategy.Clustering(STATION_CLUSTERER),
             ) {
-                val current = latestStations.firstOrNull { it.markerId() == markerId } ?: station
+                val current = latestStations.firstOrNull { it.stableId() == markerId } ?: station
                 StationMarker(
                     color = current.availabilityColor(),
                     isSelected = selectedMarkerId == markerId,
@@ -153,7 +154,7 @@ fun StationMap(stations: List<Station>, modifier: Modifier = Modifier) {
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         )
 
-        val selected = selectedMarkerId?.let { id -> stations.firstOrNull { it.markerId() == id } }
+        val selected = selectedMarkerId?.let { id -> stations.firstOrNull { it.stableId() == id } }
         selected?.let { station ->
             SelectedStationCard(
                 station = station,
@@ -277,12 +278,6 @@ private fun List<Station>.boundingBox(): BoundingBox {
         yBottom = if (bottom - top > 0) bottom else bottom + margin,
     )
 }
-
-/**
- * The polled station feed hands back fresh [Station] instances every thirty seconds, so identity
- * is taken from the station's id — falling back to its name for the networks that omit ids.
- */
-private fun Station.markerId(): String = id?.takeIf { it.isNotEmpty() } ?: name
 
 private const val STATION_CLUSTERER = "stations"
 private val MARKER_SIZE = 14.dp

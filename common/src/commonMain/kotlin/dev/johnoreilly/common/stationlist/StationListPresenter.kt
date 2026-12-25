@@ -37,6 +37,16 @@ class StationListPresenter(
             }
         }
 
+        val favouriteNetworks by remember { cityBikesRepository.favouriteNetworks }.collectAsState(emptyList())
+        val isFavouriteNetwork = favouriteNetworks.any { it.id == screen.networkId }
+        // Not collectAsState, which would briefly keep the previous network's when the screen changes
+        var favouriteStationIds by remember(screen) { mutableStateOf(emptySet<String>()) }
+        LaunchedEffect(screen) {
+            cityBikesRepository.favouriteStationIds(screen.networkId).collect { favouriteStationIds = it }
+        }
+
+        LaunchedEffect(screen) { cityBikesRepository.setLastNetwork(screen.networkId) }
+
         // Keyed on the screen: in the two-pane layout this presenter is reused when another network
         // is selected, and mustn't carry on showing the previous one's stations.
         // Null until the first successful load; later failures keep the last known stations.
@@ -59,10 +69,18 @@ class StationListPresenter(
             network = network,
             stationList = stations.orEmpty(),
             isLoadingStations = stations == null && !loadFailed,
+            isFavouriteNetwork = isFavouriteNetwork,
+            favouriteStationIds = favouriteStationIds,
             loadError = if (stations == null && loadFailed) "Could not load stations" else null,
         ) { event ->
             when (event) {
                 StationListScreen.Event.BackClicked -> navigator.pop()
+                StationListScreen.Event.ToggleFavouriteNetwork ->
+                    cityBikesRepository.setFavouriteNetwork(screen.networkId, !isFavouriteNetwork)
+                is StationListScreen.Event.ToggleFavouriteStation ->
+                    cityBikesRepository.setFavouriteStation(
+                        screen.networkId, event.stationId, event.stationId !in favouriteStationIds
+                    )
                 StationListScreen.Event.Retry -> {
                     loadFailed = false
                     retryCount++

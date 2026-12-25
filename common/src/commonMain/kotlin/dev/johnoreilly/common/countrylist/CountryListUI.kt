@@ -24,13 +24,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import bikeshare.common.generated.resources.Res
 import bikeshare.common.generated.resources.allDrawableResources
 import com.slack.circuit.codegen.annotations.CircuitInject
+import dev.johnoreilly.common.networklist.NetworkView
 import dev.johnoreilly.common.screens.CountryListScreen
 import dev.johnoreilly.common.ui.LocalBottomOverlayHeight
+import dev.johnoreilly.common.ui.isTwoPaneWindow
 import dev.johnoreilly.common.ui.theme.LocalBikeShareColors
 import dev.johnoreilly.common.viewmodel.Country
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -41,6 +45,7 @@ import software.amazon.lastmile.kotlin.inject.anvil.AppScope
 @CircuitInject(CountryListScreen::class, AppScope::class)
 @Composable
 fun CountryListUi(state: CountryListScreen.State, modifier: Modifier = Modifier) {
+    val twoPane = isTwoPaneWindow()
     Scaffold(
         modifier = modifier, 
         topBar = { 
@@ -78,6 +83,15 @@ fun CountryListUi(state: CountryListScreen.State, modifier: Modifier = Modifier)
                 contentPadding = PaddingValues(bottom = LocalBottomOverlayHeight.current),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (state.favouriteNetworks.isNotEmpty()) {
+                    item { SectionHeader("Favourites") }
+                    items(state.favouriteNetworks) { network ->
+                        NetworkView(network) {
+                            state.eventSink(CountryListScreen.Event.FavouriteClicked(network, twoPane))
+                        }
+                    }
+                    item { SectionHeader("Countries") }
+                }
                 items(state.countryList) { country ->
                     CountryView(country) {
                         state.eventSink(CountryListScreen.Event.CountryClicked(country.code))
@@ -88,6 +102,16 @@ fun CountryListUi(state: CountryListScreen.State, modifier: Modifier = Modifier)
     }
 }
 
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp).semantics { heading() }
+    )
+}
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable

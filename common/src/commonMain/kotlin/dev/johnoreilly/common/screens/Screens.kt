@@ -17,18 +17,25 @@ annotation class Parcelize
 data object CountryListScreen : ParcelableScreen {
     data class State(
         val countryList: List<Country>,
+        val favouriteNetworks: List<Network> = emptyList(),
         val loadError: String? = null,
         val eventSink: (Event) -> Unit
     ) : CircuitUiState
 
     sealed class Event : CircuitUiEvent {
         data class CountryClicked(val countryCode: String) : Event()
+        /** [twoPane] is whether the window is wide enough to show networks and stations side by side */
+        data class FavouriteClicked(val network: Network, val twoPane: Boolean) : Event()
         data object Retry : Event()
     }
 }
 
 @Parcelize
-data class NetworkListScreen(val countryCode: String) : ParcelableScreen {
+data class NetworkListScreen(
+    val countryCode: String,
+    /** The network to start with selected in the two-pane layout */
+    val initialNetworkId: String? = null,
+) : ParcelableScreen {
     data class State(
         val countryCode: String,
         val countryName: String,
@@ -53,6 +60,8 @@ data class StationListScreen(val networkId: String) : ParcelableScreen {
         val network: Network?,
         val stationList: List<Station>,
         val isLoadingStations: Boolean,
+        val isFavouriteNetwork: Boolean = false,
+        val favouriteStationIds: Set<String> = emptySet(),
         /** Set only when there are no stations to show because they couldn't be loaded */
         val loadError: String? = null,
         val eventSink: (Event) -> Unit
@@ -61,5 +70,12 @@ data class StationListScreen(val networkId: String) : ParcelableScreen {
     sealed class Event : CircuitUiEvent {
         data object BackClicked : Event()
         data object Retry : Event()
+        data object ToggleFavouriteNetwork : Event()
+        data class ToggleFavouriteStation(val stationId: String) : Event()
     }
 }
+
+/** The screens leading to [network]'s stations, for going straight there from the country list. */
+internal fun stationScreensFor(network: Network, twoPane: Boolean): List<ParcelableScreen> =
+    if (twoPane) listOf(NetworkListScreen(network.country, initialNetworkId = network.id))
+    else listOf(NetworkListScreen(network.country), StationListScreen(network.id))

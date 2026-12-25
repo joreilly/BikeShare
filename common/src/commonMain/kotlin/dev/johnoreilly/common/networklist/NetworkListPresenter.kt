@@ -36,7 +36,7 @@ class NetworkListPresenter(
             derivedStateOf { groupedNetworkList[screen.countryCode]?.sortedBy { it.city } ?: emptyList() }
         }
 
-        var selectedNetworkId by rememberRetained { mutableStateOf<String?>(null) }
+        var selectedNetworkId by rememberRetained { mutableStateOf(screen.initialNetworkId) }
 
         val stationListPresenter = remember(selectedNetworkId) {
             selectedNetworkId?.let { networkId ->
